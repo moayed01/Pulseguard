@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>نبض الأمان | أسورة تنبّهك قبل الجلطة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Readex+Pro:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+:root{--ground:#dde5e2;--paper:#eef2f0;--ink:#1a2a29;--muted:#5b6c6a;--line:#b6c4c0;--red:#d4372c;--teal:#2d6a64;--screen:#10191a}
+*{box-sizing:border-box;margin:0}
+body{background:var(--ground);color:var(--ink);font-family:'IBM Plex Sans Arabic',sans-serif;line-height:1.7;font-variant-numeric:tabular-nums}
+h1,h2,h3{font-family:'Readex Pro','IBM Plex Sans Arabic',sans-serif;line-height:1.35}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+header{position:sticky;top:0;z-index:20;background:var(--ground);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:28px;padding:0 clamp(16px,4vw,48px);height:64px}
+.brand{display:flex;align-items:center;gap:10px;font-family:'Readex Pro';font-weight:700;font-size:1.15rem;text-decoration:none;color:inherit}
+.brand svg{width:22px;height:22px;fill:var(--red);animation:beat 1.2s infinite}
+@keyframes beat{0%,40%,100%{transform:scale(1)}15%{transform:scale(1.25)}28%{transform:scale(1.08)}}
+nav{display:flex;gap:6px;margin-inline-start:auto}
+nav a{padding:8px 14px;color:var(--muted);text-decoration:none;font-weight:500;border-bottom:3px solid transparent}
+nav a[aria-current]{color:var(--ink);border-color:var(--red)}
+.tools{display:flex;gap:8px}
+.tools button{border:1px solid var(--ink);background:none;border-radius:6px;padding:6px 12px;font-weight:500}
+.tools .sos{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
+#alarm{position:sticky;top:64px;z-index:19;background:var(--red);color:#fff;padding:12px clamp(16px,4vw,48px);display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+#alarm[hidden]{display:none}
+#alarm strong{font-family:'Readex Pro';font-size:1.05rem}
+#alarm p{flex:1;min-width:200px;font-size:.92rem}
+#alarm b{font-size:1.6rem;font-family:'Readex Pro'}
+#alarm button{border:2px solid #fff;background:none;color:#fff;border-radius:6px;padding:6px 14px;font-weight:600}
+#alarm button.solid{background:#fff;color:var(--red)}
+main{padding:clamp(20px,4vw,48px)}
+.page[hidden]{display:none}
+.split{display:grid;grid-template-columns:minmax(300px,5fr) 7fr;gap:clamp(20px,4vw,56px);align-items:start;max-width:1280px;margin:auto}
+h1{font-size:clamp(1.9rem,3.6vw,3rem);font-weight:700;margin-bottom:16px}
+h2{font-size:1.5rem;margin-bottom:10px}
+.lead{max-width:46ch;color:var(--muted);font-size:1.05rem}
+.slot{position:relative;border-radius:36px 36px 120px 36px;background:radial-gradient(circle at 50% 42%,#f6f9f8 0,#cfdad6 100%);overflow:hidden;height:min(72vh,600px);min-height:380px}
+.slot canvas{display:block;width:100%;height:100%;touch-action:none}
+.swatches{position:absolute;inset-inline:0;bottom:18px;display:flex;justify-content:center;gap:8px;flex-wrap:wrap;padding:0 14px}
+.swatches button{display:flex;align-items:center;gap:8px;border:1px solid var(--ink);background:var(--paper);border-radius:99px;padding:5px 14px 5px 10px;font-size:.88rem;font-weight:500}
+.swatches button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.swatches i{width:16px;height:16px;border-radius:50%;border:1px solid rgba(0,0,0,.35)}
+.hint{margin:22px 0 14px;font-size:.92rem;color:var(--muted)}
+#info{background:var(--paper);border-radius:6px 28px 6px 28px;padding:22px 24px}
+#info h3{font-size:1.25rem}
+#info .mat{color:var(--teal);font-weight:600;margin-bottom:8px}
+#info p{margin-bottom:14px}
+.bar{display:grid;grid-template-columns:110px 1fr 36px;gap:10px;align-items:center;font-size:.85rem;margin-top:6px}
+.bar span:first-child{color:var(--muted)}
+.bar div{height:6px;background:var(--line);border-radius:3px}
+.bar div i{display:block;height:100%;background:var(--teal);border-radius:3px;transition:width .4s}
+.specs{display:grid;grid-template-columns:repeat(4,1fr);max-width:1280px;margin:48px auto 0;border-top:2px solid var(--ink)}
+.specs div{padding:16px 0}
+.specs dt{color:var(--muted);font-size:.88rem}
+.specs dd{font-family:'Readex Pro';font-size:1.5rem;font-weight:600}
+.live{display:grid;grid-template-columns:minmax(260px,4fr) 8fr;gap:clamp(16px,3vw,36px);max-width:1280px;margin:auto}
+.live .slot{height:360px;min-height:0;border-radius:28px}
+.monitor{background:var(--screen);color:#d8e6e3;border-radius:28px;padding:18px 20px;display:flex;flex-direction:column}
+.monitor header{position:static;background:none;border:0;height:auto;padding:0;display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.risk{font-family:'Readex Pro';font-size:3.4rem;font-weight:700;line-height:1;color:#7fe0b4}
+.risk.hot{color:#ff6a5c}
+.risk small{font-size:.9rem;font-weight:400;color:#8fa5a1;margin-inline-start:8px}
+#ecg{width:100%;height:100%;min-height:200px;flex:1;display:block;border-radius:12px}
+.ctrl{grid-column:1/-1;display:grid;grid-template-columns:5fr 4fr 3fr;gap:clamp(16px,3vw,36px);margin-top:8px}
+.modes{display:flex;flex-direction:column;gap:4px}
+.modes button{text-align:start;background:none;border:0;border-inline-start:4px solid var(--line);padding:8px 14px}
+.modes button[aria-pressed=true]{border-color:var(--red);background:var(--paper)}
+.modes b{display:block;font-family:'Readex Pro';font-weight:600}
+.modes span{font-size:.85rem;color:var(--muted)}
+.sliders label{display:flex;justify-content:space-between;font-weight:500;margin-top:12px}
+input[type=range]{width:100%;accent-color:var(--teal)}
+.acts{display:flex;flex-direction:column;gap:8px}
+.acts button{border:1px solid var(--ink);background:none;border-radius:6px;padding:10px;font-weight:500}
+.acts .go{background:var(--ink);color:var(--paper)}
+.acts .alt{background:var(--teal);border-color:var(--teal);color:#fff}
+.body{position:relative;max-width:320px;margin:auto}
+.body svg{width:100%;display:block}
+.body .skin{fill:#c7d4d0;stroke:none}
+.body button{position:absolute;width:34px;height:34px;margin:-17px;border-radius:50%;border:3px solid var(--paper);background:var(--red);box-shadow:0 0 0 0 rgba(212,55,44,.5);animation:ring 2s infinite}
+.body button[aria-pressed=true]{background:var(--ink);animation:none}
+@keyframes ring{to{box-shadow:0 0 0 16px rgba(212,55,44,0)}}
+.steps{list-style:none;padding:0;margin-top:22px}
+.steps li{display:grid;grid-template-columns:44px 1fr;padding:12px 0;border-top:1px solid var(--line)}
+.steps b{font-family:'Readex Pro';font-size:1.4rem;color:var(--red)}
+.card{background:var(--paper);border-radius:28px 6px 28px 6px;padding:22px 24px;margin-bottom:20px}
+.card label{display:block;font-size:.85rem;color:var(--muted);margin-top:12px}
+.card input,.card select{width:100%;background:#fff;border:1px solid var(--line);border-radius:6px;padding:8px 10px}
+.row{display:flex;gap:8px;margin-top:10px}
+.row input{flex:1;min-width:0}
+.row button{border:0;background:var(--ink);color:var(--paper);border-radius:6px;padding:0 16px;font-size:1.2rem}
+.item{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.item small{display:block;color:var(--teal)}
+.item button{background:none;border:0;color:var(--muted);font-size:1.1rem}
+.log{display:grid;grid-template-columns:56px 1fr auto;gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:.92rem}
+.log em{font-style:normal;font-weight:600;color:var(--teal)}
+.log.hot em{color:var(--red)}
+dialog{border:0;border-radius:6px 28px 6px 28px;padding:28px;max-width:420px;background:var(--paper);color:var(--ink)}
+dialog::backdrop{background:rgba(16,25,26,.6)}
+dialog button{margin-top:16px;border:0;background:var(--ink);color:var(--paper);border-radius:6px;padding:8px 22px}
+@media(max-width:880px){
+header{gap:10px;height:auto;flex-wrap:wrap;padding-block:8px}
+nav{order:3;width:100%;margin:0;overflow-x:auto}
+#alarm{top:104px}
+.split,.live,.ctrl{grid-template-columns:1fr}
+.specs{grid-template-columns:1fr 1fr}
+.slot{height:420px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+<a class="brand" href="#band"><svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54z"/></svg>نبض الأمان</a>
+<nav>
+<a href="#band">الأسورة</a>
+<a href="#live">التجربة</a>
+<a href="#guide">الجلطة</a>
+<a href="#me">ملفي الطبي</a>
+</nav>
+<div class="tools">
+<button id="snd" aria-pressed="true">الصوت: يعمل</button>
+<button class="sos" id="sosBtn">اتصال بالإسعاف</button>
+</div>
+</header>
+
+<div id="alarm" role="alert" hidden>
+<div><strong>تنبيه: قراءاتك تشير إلى خطر على القلب</strong></div>
+<p id="alarmText"></p>
+<div>اتصال تلقائي بالإسعاف بعد <b id="count">15</b> ثانية</div>
+<button class="solid" id="callNow">اتصل الآن</button>
+<button id="cancel">أنا بخير، إلغاء</button>
+</div>
+
+<main>
+<section class="page" id="p-band">
+<div class="split">
+<div>
+<h1>أسورة تلبسها طوال اليوم وتنتبه لقلبك عنك</h1>
+<p class="lead">تقيس النبض والأكسجين والضغط وتخطيط القلب. إذا اقتربت القراءات من خطر الجلطة تنبّهك، وإن لم تردّ تتصل بالإسعاف وترسل موقعك.</p>
+<p class="hint">المس أي جزء في المجسم لتعرف مم صُنع، واسحبه لتديره. اقلبه لترى الحساسات من الداخل.</p>
+<div id="info" aria-live="polite"></div>
+</div>
+<div class="slot" id="slotBand">
+<div class="swatches" id="swatches"></div>
+</div>
+</div>
+<dl class="specs">
+<div><dt>عمر البطارية</dt><dd>10 أيام</dd></div>
+<div><dt>مقاومة الماء</dt><dd>IP68 / 5ATM</dd></div>
+<div><dt>زمن الاستجابة</dt><dd>أقل من 3 ثوانٍ</dd></div>
+<div><dt>الوزن</dt><dd>24 جرام</dd></div>
+</dl>
+</section>
+
+<section class="page" id="p-live" hidden>
+<div class="live">
+<div class="slot" id="slotLive"></div>
+<div class="monitor">
+<header>
+<div><div class="risk" id="risk">18%<small id="limit">الحد 55%</small></div></div>
+<span id="st">ST: 0.0 mV</span>
+</header>
+<canvas id="ecg"></canvas>
+</div>
+<div class="ctrl">
+<div class="modes" id="modes"></div>
+<div class="sliders">
+<label>النبض <span id="vBpm">74</span></label>
+<input type="range" id="iBpm" min="45" max="185" value="74">
+<label>الأكسجين <span id="vSpo2">98%</span></label>
+<input type="range" id="iSpo2" min="82" max="100" value="98">
+<label>الضغط الانقباضي <span id="vBp">120/80</span></label>
+<input type="range" id="iBp" min="85" max="195" value="120">
+</div>
+<div class="acts">
+<button class="go" id="simAttack">محاكاة اشتباه جلطة</button>
+<button id="simSport">محاكاة مجهود رياضي</button>
+<button id="reset">إعادة الوضع الطبيعي</button>
+<button class="alt" id="saveLog">حفظ القراءة في السجل</button>
+</div>
+</div>
+</div>
+</section>
+
+<section class="page" id="p-guide" hidden>
+<div class="split">
+<div>
+<h1>الجلطة القلبية: كيف تعرفها وماذا تفعل</h1>
+<p class="lead">تحدث عندما ينسد شريان من الشرايين المغذية للقلب بخثرة دموية أو دهون متراكمة، فيُحرم جزء من العضلة من الدم والأكسجين. كل دقيقة تأخير تعني تلفاً أكبر.</p>
+<div id="symp" class="card" style="margin-top:22px" aria-live="polite"></div>
+<h2 style="margin-top:28px">عند ظهور الإنذار</h2>
+<ol class="steps">
+<li><b>1</b><span>توقف عن أي حركة واجلس شبه مستلقٍ مع إسناد الظهر.</span></li>
+<li><b>2</b><span>اتصل بالإسعاف 997، ولا تقد سيارتك بنفسك إلى المستشفى.</span></li>
+<li><b>3</b><span>فك الملابس الضيقة حول الرقبة والصدر ليسهل التنفس.</span></li>
+</ol>
+</div>
+<div class="body">
+<svg viewBox="0 0 200 330" aria-hidden="true">
+<circle class="skin" cx="100" cy="42" r="26"/>
+<rect class="skin" x="88" y="64" width="24" height="22"/>
+<path class="skin" d="M52 90q48-16 96 0l8 110q-56 14-112 0z"/>
+<path d="M54 96L38 210M146 96l16 114" stroke="#c7d4d0" stroke-width="22" stroke-linecap="round" fill="none"/>
+<path class="skin" d="M64 200h30v110H64zM106 200h30v110h-30z"/>
+</svg>
+<button data-s="jaw" style="top:19%;left:50%" aria-label="الفك والرقبة"></button>
+<button data-s="chest" style="top:33%;left:58%" aria-label="الصدر"></button>
+<button data-s="breath" style="top:42%;left:40%" aria-label="التنفس"></button>
+<button data-s="arm" style="top:51%;left:80%" aria-label="الذراع اليسرى"></button>
+</div>
+</div>
+</section>
+
+<section class="page" id="p-me" hidden>
+<div class="split" style="grid-template-columns:5fr 7fr">
+<div>
+<div class="card">
+<h2>الملف الطبي الطارئ</h2>
+<p class="lead" style="font-size:.9rem">يُرسل للإسعاف مع نداء الاستغاثة.</p>
+<label for="blood">فصيلة الدم</label>
+<select id="blood"><option>O+</option><option>O-</option><option>A+</option><option>B+</option><option>AB+</option></select>
+<label for="cond">الحالة المزمنة</label>
+<input id="cond" value="دعامة شريانية / ضغط">
+</div>
+<div class="card">
+<h2>جهات اتصال الطوارئ</h2>
+<div class="row"><input id="cName" placeholder="الاسم"><input id="cPhone" type="tel" placeholder="05xxxxxxxx"><button id="addC" aria-label="إضافة">+</button></div>
+<div id="contacts"></div>
+</div>
+</div>
+<div class="card">
+<div style="display:flex;justify-content:space-between;align-items:baseline"><h2>سجل القراءات</h2><button id="clearLog" style="background:none;border:0;color:var(--muted);text-decoration:underline">مسح السجل</button></div>
+<div id="logs"></div>
+</div>
+</div>
+</section>
+</main>
+
+<dialog id="dlg"><h3 id="dT"></h3><p id="dB" style="margin-top:8px"></p><button id="dX">إغلاق</button></dialog>
+
+<script>
+const $ = id => document.getElementById(id);
+
+const fabrics = {
+  mesh: {
+    name: 'شبك نايلون خفيف', color: '#2d6a64', swatch: '#3f8a82', weight: '6 جم',
+    text: 'قماش خفيف جداً ومنسوج بفتحات دقيقة تسمح للجلد بالتنفس. مناسب لمن يلبس الأسورة طوال اليوم وأثناء النوم.',
+    bars: [['الخفة', 92], ['التهوية', 88], ['مقاومة الماء', 65], ['الثبات على المعصم', 60]]
+  },
+  silicone: {
+    name: 'سيليكون طبي', color: '#d8d5cf', swatch: '#d8d5cf', weight: '11 جم',
+    text: 'أثقل قليلاً لكنه لا يمتص العرق ويُنظف بالماء والصابون. الأنسب لمن جلده حساس أو يعمل في بيئة مبللة.',
+    bars: [['الخفة', 58], ['التهوية', 30], ['مقاومة الماء', 100], ['الثبات على المعصم', 85]]
+  },
+  braid: {
+    name: 'نايلون مجدول مرن', color: '#c4553a', swatch: '#c4553a', weight: '8 جم',
+    text: 'خيوط مجدولة تتمدد مع المعصم وتشدّ عليه دون أن تنزلق، فهو الخيار الأفضل أثناء الرياضة والمجهود.',
+    bars: [['الخفة', 78], ['التهوية', 70], ['مقاومة الماء', 80], ['الثبات على المعصم', 96]]
+  }
+};
+
+const parts = {
+  case: { title: 'هيكل الأسورة', mat: 'ألمنيوم بتشطيب مطفي', weight: '9 جم', text: 'يحمي الدوائر والبطارية ويبدد الحرارة. خفيف لكنه صلب ويتحمل الصدمات اليومية.', bars: [['الخفة', 70], ['الصلابة', 85], ['مقاومة الماء', 95]] },
+  screen: { title: 'الشاشة', mat: 'AMOLED بزجاج مقوّى', weight: '4 جم', text: 'تعرض النبض والأكسجين والضغط، وتتحول إلى الأحمر عند الإنذار. تقرؤها بوضوح تحت الشمس.', bars: [['الوضوح في الشمس', 90], ['مقاومة الخدوش', 88]] },
+  sensor: { title: 'الحساسات (الوجه الخلفي)', mat: 'زجاج سيراميكي وأقطاب فولاذية', weight: '2 جم', text: 'تلامس الجلد مباشرة: الأقطاب تلتقط إشارة القلب الكهربائية، والضوء الأخضر يقيس تدفق الدم والأكسجين.', bars: [['دقة القراءة', 94], ['الراحة على الجلد', 80]] },
+  clasp: { title: 'المشبك', mat: 'تيتانيوم', weight: '1 جم', text: 'معدن خفيف جداً لا يسبب حساسية للجلد ولا يصدأ مع العرق.', bars: [['الخفة', 95], ['مقاومة الصدأ', 100]] },
+  sos: { title: 'زر الاستغاثة', mat: 'مطاط صلب مع مفتاح مغلق', weight: '0.4 جم', text: 'ضغطة مطولة تتصل بالإسعاف وترسل موقعك وملفك الطبي حتى لو لم يعمل الإنذار التلقائي.', bars: [['سرعة الاستجابة', 97]] }
+};
+
+const modes = {
+  history: { name: 'السوابق القلبية', sub: 'جلطة سابقة، الحد 55%', base: 22, threshold: 55, mult: 1.35 },
+  artery: { name: 'ضيق أو انسداد الشرايين', sub: 'تصلب أو دعامات، الحد 68%', base: 15, threshold: 68, mult: 1.15 },
+  prevention: { name: 'الوقاية العامة', sub: 'بدون سوابق، الحد 80%', base: 8, threshold: 80, mult: 0.9 }
+};
+
+const symptoms = {
+  chest: ['ضغط أو ثقل في منتصف الصدر', 'كأن شيئاً يعصر الصدر. يستمر أكثر من بضع دقائق أو يعود بعد أن يختفي.'],
+  arm: ['ألم في الذراع اليسرى', 'يمتد من الصدر إلى الكتف والذراع، وأحياناً إلى الظهر.'],
+  jaw: ['ألم في الفك أو الرقبة', 'ألم يبدأ من الفك السفلي أو الرقبة بلا سبب واضح، خصوصاً مع تعب مفاجئ.'],
+  breath: ['ضيق تنفس وتعرق بارد', 'صعوبة مفاجئة في التنفس مع تعرق بارد ودوخة أو غثيان.']
+};
+
+let mode = 'history', fabric = 'mesh', selected = null;
+let vitals = { bpm: 74, spo2: 98, sys: 120, dia: 80, st: 0 };
+let emergency = false, sosTimer = null, sosLeft = 15, soundOn = true, audioCtx = null, beepTimer = null;
+let contacts = [{ name: 'أحمد (الابن)', phone: '0551234567' }, { name: 'د. خالد (طبيب القلب)', phone: '0509876543' }];
+let logs = [
+  { time: '14:20', bpm: 72, spo2: 99, bp: '118/78', risk: 16, hot: false },
+  { time: '11:05', bpm: 88, spo2: 97, bp: '126/82', risk: 24, hot: false }
+];
+
+function showInfo(d) {
+  const bars = d.bars.map(b => `<div class="bar"><span>${b[0]}</span><div><i style="width:${b[1]}%"></i></div><span>${b[1]}</span></div>`).join('');
+  $('info').innerHTML = `<h3>${d.title}</h3><div class="mat">${d.mat}، الوزن ${d.weight}</div><p>${d.text}</p>${bars}`;
+}
+
+function fabricInfo() {
+  const f = fabrics[fabric];
+  return { title: 'السوار: ' + f.name, mat: f.name, weight: f.weight, text: f.text, bars: f.bars };
+}
+
+function weaveTexture(kind) {
+  const c = document.createElement('canvas');
+  c.width = c.height = 128;
+  const g = c.getContext('2d');
+  g.fillStyle = kind === 'silicone' ? '#f2f2f2' : '#d4d4d4';
+  g.fillRect(0, 0, 128, 128);
+  if (kind === 'mesh') {
+    g.fillStyle = '#5a5a5a';
+    for (let y = 0; y < 128; y += 8) for (let x = 0; x < 128; x += 8) {
+      g.beginPath();
+      g.arc(x + ((y / 8) % 2 ? 4 : 0) + 2, y + 2, 2, 0, 7);
+      g.fill();
+    }
+  } else if (kind === 'braid') {
+    g.strokeStyle = '#7d7d7d';
+    g.lineWidth = 3;
+    for (let y = 0; y < 128; y += 8) {
+      g.beginPath();
+      for (let x = 0; x <= 128; x += 16) {
+        g.lineTo(x, y + 6);
+        g.lineTo(x + 8, y);
+      }
+      g.stroke();
+    }
+  } else {
+    for (let i = 0; i < 900; i++) {
+      g.fillStyle = `rgba(0,0,0,${Math.random() * .05})`;
+      g.fillRect(Math.random() * 128, Math.random() * 128, 2, 2);
+    }
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(kind === 'silicone' ? 6 : 22, kind === 'silicone' ? 1 : 2);
+  return t;
+}
+
+const stage = document.createElement('div');
+stage.style.cssText = 'position:absolute;inset:0';
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 50);
+let renderer = null, pivot, bandGroup, yaw = -0.5, pitch = 0.95, auto = true;
+const pickable = [];
+const partMeshes = {};
+const strapMat = new THREE.MeshStandardMaterial({ roughness: 0.85, metalness: 0 });
+const screenCanvas = document.createElement('canvas');
+screenCanvas.width = 400;
+screenCanvas.height = 328;
+const sg = screenCanvas.getContext('2d');
+const screenTex = new THREE.CanvasTexture(screenCanvas);
+screenTex.encoding = THREE.sRGBEncoding;
+const textures = {};
+
+function tag(mesh, part) {
+  mesh.userData.part = part;
+  pickable.push(mesh);
+  (partMeshes[part] = partMeshes[part] || []).push(mesh);
+  return mesh;
+}
+
+function roundedRect(w, h, r) {
+  const s = new THREE.Shape(), x = -w / 2, y = -h / 2;
+  s.moveTo(x + r, y);
+  s.lineTo(x + w - r, y);
+  s.quadraticCurveTo(x + w, y, x + w, y + r);
+  s.lineTo(x + w, y + h - r);
+  s.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  s.lineTo(x + r, y + h);
+  s.quadraticCurveTo(x, y + h, x, y + h - r);
+  s.lineTo(x, y + r);
+  s.quadraticCurveTo(x, y, x + r, y);
+  return s;
+}
+
+function setFabric(key) {
+  fabric = key;
+  const f = fabrics[key];
+  textures[key] = textures[key] || weaveTexture(key);
+  strapMat.map = textures[key];
+  strapMat.bumpMap = textures[key];
+  strapMat.bumpScale = key === 'silicone' ? 0.2 : 1.2;
+  strapMat.roughness = key === 'silicone' ? 0.45 : 0.9;
+  strapMat.color.set(f.color);
+  strapMat.needsUpdate = true;
+  document.querySelectorAll('#swatches button').forEach(b => b.setAttribute('aria-pressed', b.dataset.f === key));
+  showInfo(fabricInfo());
+  highlight('strap');
+}
+
+function highlight(part) {
+  Object.values(partMeshes).flat().forEach(m => m.material.emissive && m.material.emissive.setHex(0));
+  selected = part;
+  (partMeshes[part] || []).forEach(m => m.material.emissive && m.material.emissive.setHex(0x16302e));
+}
+
+function buildBand() {
+  const strap = new THREE.Group();
+  const outer = tag(new THREE.Mesh(new THREE.CylinderGeometry(1.32, 1.32, 0.62, 96, 1, true), strapMat), 'strap');
+  const inner = tag(new THREE.Mesh(new THREE.CylinderGeometry(1.22, 1.22, 0.62, 96, 1, true), strapMat.clone()), 'strap');
+  inner.material.side = THREE.BackSide;
+  inner.material.map = null;
+  inner.material.color.set('#3a4443');
+  strap.add(outer, inner);
+  [-1, 1].forEach(s => {
+    const edge = tag(new THREE.Mesh(new THREE.RingGeometry(1.22, 1.32, 96), new THREE.MeshStandardMaterial({ color: '#3a4443', roughness: 0.9, side: THREE.DoubleSide })), 'strap');
+    edge.position.y = 0.31 * s;
+    edge.rotation.x = -Math.PI / 2;
+    strap.add(edge);
+  });
+  strap.rotation.x = Math.PI / 2;
+  bandGroup.add(strap);
+
+  const caseGeo = new THREE.ExtrudeGeometry(roundedRect(1.25, 1.05, 0.22), { depth: 0.2, bevelEnabled: true, bevelSize: 0.03, bevelThickness: 0.03, bevelSegments: 3, curveSegments: 10 });
+  caseGeo.rotateX(-Math.PI / 2);
+  const body = tag(new THREE.Mesh(caseGeo, new THREE.MeshStandardMaterial({ color: 0x8e9c9a, metalness: 0.55, roughness: 0.4 })), 'case');
+  body.position.y = 1.24;
+  bandGroup.add(body);
+
+  const screenGeo = new THREE.PlaneGeometry(1.0, 0.82);
+  screenGeo.rotateX(-Math.PI / 2);
+  const screen = tag(new THREE.Mesh(screenGeo, new THREE.MeshBasicMaterial({ map: screenTex })), 'screen');
+  screen.position.y = 1.478;
+  bandGroup.add(screen);
+
+  const sos = tag(new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.12, 20), new THREE.MeshStandardMaterial({ color: 0xd4372c, roughness: 0.5 })), 'sos');
+  sos.rotation.z = Math.PI / 2;
+  sos.position.set(0.66, 1.36, 0.15);
+  bandGroup.add(sos);
+
+  const a = -2.3;
+  const clasp = tag(new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.46, 0.7), new THREE.MeshStandardMaterial({ color: 0xb9bdc0, metalness: 0.8, roughness: 0.3 })), 'clasp');
+  clasp.position.set(1.33 * Math.cos(a), 1.33 * Math.sin(a), 0);
+  clasp.rotation.z = a;
+  bandGroup.add(clasp);
+
+  const pad = tag(new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.08, 40), new THREE.MeshStandardMaterial({ color: 0x1b2022, roughness: 0.2, metalness: 0.3 })), 'sensor');
+  pad.position.y = -1.2;
+  bandGroup.add(pad);
+  [[-0.17, 0], [0.17, 0], [0, -0.17]].forEach(p => {
+    const e = tag(new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.02, 16), new THREE.MeshStandardMaterial({ color: 0xcfd3d6, metalness: 0.9, roughness: 0.25 })), 'sensor');
+    e.position.set(p[0], -1.155, p[1]);
+    bandGroup.add(e);
+  });
+  const led = tag(new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.02, 16), new THREE.MeshBasicMaterial({ color: 0x6dff9a })), 'sensor');
+  led.position.set(0, -1.155, 0.17);
+  bandGroup.add(led);
+}
+
+function initScene() {
+  if (typeof THREE === 'undefined') {
+    $('slotBand').insertAdjacentHTML('afterbegin', '<p style="padding:30px">تعذر تحميل المجسم ثلاثي الأبعاد. تأكد من الاتصال بالإنترنت ثم أعد تحميل الصفحة.</p>');
+    return;
+  }
+  renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  stage.appendChild(renderer.domElement);
+  pivot = new THREE.Group();
+  bandGroup = new THREE.Group();
+  pivot.add(bandGroup);
+  scene.add(pivot);
+  scene.add(new THREE.AmbientLight(0xffffff, 0.75));
+  const key = new THREE.DirectionalLight(0xffffff, 1.1);
+  key.position.set(3, 5, 5);
+  const fill = new THREE.DirectionalLight(0xcfe8e4, 0.5);
+  fill.position.set(-4, -2, 3);
+  scene.add(key, fill);
+  buildBand();
+  setFabric(fabric);
+
+  new ResizeObserver(() => {
+    const w = stage.clientWidth, h = stage.clientHeight;
+    if (!w || !h) return;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.position.set(0, 0, w / h < 1 ? 8.2 : 6.2);
+    camera.updateProjectionMatrix();
+  }).observe(stage);
+
+  const ray = new THREE.Raycaster(), pt = new THREE.Vector2();
+  const hit = e => {
+    const r = renderer.domElement.getBoundingClientRect();
+    pt.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    ray.setFromCamera(pt, camera);
+    const h = ray.intersectObjects(pickable)[0];
+    return h ? h.object.userData.part : null;
+  };
+  let down = null, moved = 0;
+  const el = renderer.domElement;
+  el.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY }; moved = 0; el.setPointerCapture(e.pointerId); });
+  el.addEventListener('pointermove', e => {
+    if (!down) { el.style.cursor = hit(e) ? 'pointer' : 'grab'; return; }
+    const dx = e.clientX - down.x, dy = e.clientY - down.y;
+    moved += Math.abs(dx) + Math.abs(dy);
+    yaw += dx * 0.01;
+    pitch = Math.max(-0.4, Math.min(1.6, pitch + dy * 0.008));
+    down = { x: e.clientX, y: e.clientY };
+    auto = false;
+  });
+  el.addEventListener('pointerup', e => {
+    down = null;
+    if (moved < 6) {
+      const part = hit(e);
+      if (!part) return;
+      auto = false;
+      highlight(part);
+      showInfo(part === 'strap' ? fabricInfo() : parts[part]);
+    }
+  });
+}
+
+function drawScreen() {
+  const m = modes[mode];
+  const danger = emergency;
+  sg.fillStyle = danger ? '#4a0d0a' : '#0b1415';
+  sg.fillRect(0, 0, 400, 328);
+  sg.direction = 'ltr';
+  sg.fillStyle = '#8fa5a1';
+  sg.font = '500 26px sans-serif';
+  sg.textAlign = 'left';
+  const d = new Date();
+  sg.fillText(String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'), 24, 44);
+  sg.textAlign = 'center';
+  sg.fillStyle = danger ? '#ff8a7e' : '#7fe0b4';
+  sg.font = '700 110px sans-serif';
+  const pulse = 1 + 0.04 * Math.sin(Date.now() / 1000 * vitals.bpm / 60 * Math.PI * 2);
+  sg.save();
+  sg.translate(200, 160);
+  sg.scale(pulse, pulse);
+  sg.fillText(vitals.bpm, 0, 0);
+  sg.restore();
+  sg.font = '500 24px sans-serif';
+  sg.fillStyle = '#b8c9c6';
+  sg.fillText('BPM', 200, 196);
+  sg.font = '600 28px sans-serif';
+  sg.fillStyle = danger ? '#ff8a7e' : '#7fe0b4';
+  sg.direction = 'rtl';
+  sg.fillText(danger ? 'خطر، اتصل بالإسعاف' : 'نبض مستقر', 200, 246);
+  sg.direction = 'ltr';
+  sg.fillStyle = '#b8c9c6';
+  sg.font = '500 26px sans-serif';
+  sg.textAlign = 'left';
+  sg.fillText('SpO2 ' + vitals.spo2 + '%', 24, 302);
+  sg.textAlign = 'right';
+  sg.fillText(vitals.sys + '/' + vitals.dia, 376, 302);
+  screenTex.needsUpdate = true;
+}
+
+let frame = 0;
+function loop() {
+  requestAnimationFrame(loop);
+  if (!renderer || !stage.offsetParent) return;
+  if (auto) yaw += 0.004;
+  pivot.rotation.y = yaw;
+  bandGroup.rotation.x = pitch;
+  if (frame++ % 5 === 0) drawScreen();
+  renderer.render(scene, camera);
+}
+
+function updateSimulation() {
+  const m = modes[mode];
+  $('vBpm').textContent = vitals.bpm;
+  $('vSpo2').textContent = vitals.spo2 + '%';
+  $('vBp').textContent = vitals.sys + '/' + vitals.dia;
+  const bpmRisk = vitals.bpm > 100 ? (vitals.bpm - 100) * 0.45 : vitals.bpm < 55 ? (55 - vitals.bpm) * 0.7 : 0;
+  const spo2Risk = vitals.spo2 < 95 ? (95 - vitals.spo2) * 3.8 : 0;
+  const bpRisk = vitals.sys > 140 ? (vitals.sys - 140) * 0.35 : 0;
+  const risk = Math.min(99, Math.max(5, Math.round(m.base + (bpmRisk + spo2Risk + bpRisk + vitals.st * 0.55) * m.mult)));
+  $('risk').firstChild.nodeValue = risk + '%';
+  $('limit').textContent = 'الحد ' + m.threshold + '%';
+  $('st').textContent = 'ST: +' + (vitals.st / 25).toFixed(1) + ' mV';
+  $('risk').classList.toggle('hot', risk >= m.threshold);
+  if (risk >= m.threshold) startEmergency(m, risk); else stopEmergency();
+  updateSimulation.risk = risk;
+}
+
+function startEmergency(m, risk) {
+  $('alarmText').textContent = `بلغ مؤشر الخطر ${risk}% وتجاوز حد الأمان (${m.threshold}%) في وضع ${m.name}.`;
+  if (emergency) return;
+  emergency = true;
+  $('alarm').hidden = false;
+  addLog(risk, true);
+  sosLeft = 15;
+  $('count').textContent = sosLeft;
+  clearInterval(sosTimer);
+  sosTimer = setInterval(() => {
+    $('count').textContent = --sosLeft;
+    if (sosLeft <= 0) sendSOS();
+  }, 1000);
+  beep(960, 0.15);
+  beepTimer = setInterval(() => {
+    beep(960, 0.12);
+    setTimeout(() => beep(780, 0.12), 180);
+  }, 1100);
+}
+
+function stopEmergency() {
+  if (!emergency) return;
+  emergency = false;
+  $('alarm').hidden = true;
+  clearInterval(sosTimer);
+  clearInterval(beepTimer);
+}
+
+function sendSOS() {
+  clearInterval(sosTimer);
+  clearInterval(beepTimer);
+  openDialog('تم إرسال نداء الاستغاثة', `جرى الاتصال بالإسعاف (997) وإرسال موقعك مع ملفك الطبي (فصيلة الدم ${$('blood').value}، الحالة: ${$('cond').value}) وتخطيط القلب إلى ${contacts.length} من جهات الاتصال.`);
+}
+
+function beep(freq, dur) {
+  if (!soundOn) return;
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.frequency.value = freq;
+    g.gain.setValueAtTime(0.12, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    o.connect(g);
+    g.connect(audioCtx.destination);
+    o.start();
+    o.stop(audioCtx.currentTime + dur);
+  } catch (e) {}
+}
+
+function openDialog(t, b) {
+  $('dT').textContent = t;
+  $('dB').textContent = b;
+  $('dlg').showModal();
+}
+
+function addLog(risk, hot) {
+  const d = new Date();
+  logs.unshift({ time: String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'), bpm: vitals.bpm, spo2: vitals.spo2, bp: vitals.sys + '/' + vitals.dia, risk, hot });
+  renderLogs();
+}
+
+function renderLogs() {
+  $('logs').innerHTML = logs.length ? logs.map(l => `<div class="log${l.hot ? ' hot' : ''}"><span>${l.time}</span><span>${l.bpm} نبضة، أكسجين ${l.spo2}%، ضغط ${l.bp}</span><em>${l.hot ? 'خطر' : 'مستقر'} ${l.risk}%</em></div>`).join('') : '<p class="lead" style="margin-top:14px">لا توجد قراءات محفوظة. احفظ قراءة من صفحة التجربة.</p>';
+}
+
+function renderContacts() {
+  $('contacts').innerHTML = contacts.map((c, i) => `<div class="item"><div>${c.name}<small>${c.phone}</small></div><button data-i="${i}" aria-label="حذف">✕</button></div>`).join('');
+}
+
+function syncInputs() {
+  $('iBpm').value = vitals.bpm;
+  $('iSpo2').value = vitals.spo2;
+  $('iBp').value = vitals.sys;
+}
+
+function setVitals(v) {
+  vitals = v;
+  syncInputs();
+  updateSimulation();
+}
+
+function onSlide() {
+  vitals.bpm = +$('iBpm').value;
+  vitals.spo2 = +$('iSpo2').value;
+  vitals.sys = +$('iBp').value;
+  vitals.dia = Math.round(vitals.sys * 0.65);
+  vitals.st = vitals.spo2 < 92 || (vitals.bpm > 130 && vitals.sys > 155)
+    ? Math.min(100, (95 - vitals.spo2) * 10 + (vitals.bpm - 110) * 0.5)
+    : Math.max(0, (vitals.bpm - 120) * 0.15);
+  updateSimulation();
+}
+
+function renderModes() {
+  $('modes').innerHTML = Object.entries(modes).map(([k, m]) => `<button data-m="${k}" aria-pressed="${k === mode}"><b>${m.name}</b><span>${m.sub}</span></button>`).join('');
+}
+
+const ecg = $('ecg'), ex = ecg.getContext('2d');
+let ecgX = 0, ecgY = 0, ecgPhase = 0;
+
+function sizeEcg() {
+  const r = ecg.getBoundingClientRect();
+  if (!r.width) return;
+  ecg.width = r.width;
+  ecg.height = r.height;
+  ex.fillStyle = '#10191a';
+  ex.fillRect(0, 0, ecg.width, ecg.height);
+  ecgY = ecg.height / 2;
+}
+
+function ecgPoint(t, st) {
+  const mid = ecg.height / 2, amp = ecg.height * 0.35, off = (st / 100) * amp * 0.55;
+  if (t < 0.1) return mid - Math.sin(t * Math.PI * 10) * amp * 0.15;
+  if (t < 0.16) return mid;
+  if (t < 0.19) return mid + amp * 0.22;
+  if (t < 0.24) return mid - amp;
+  if (t < 0.29) return mid + amp * 0.35;
+  if (t < 0.46) return mid - off;
+  if (t < 0.62) return mid - off - Math.sin((t - 0.46) * Math.PI / 0.16) * amp * 0.28;
+  return mid;
+}
+
+function drawEcg() {
+  requestAnimationFrame(drawEcg);
+  if (!ecg.offsetParent || !ecg.width) return;
+  const speed = Math.max(2, vitals.bpm / 60 * 2.5);
+  const cycle = Math.max(68, 155 - (vitals.bpm - 60) * 0.7);
+  ex.fillStyle = '#10191a';
+  ex.fillRect(ecgX, 0, 16, ecg.height);
+  const nx = ecgX + speed;
+  ecgPhase = (ecgPhase + speed) % cycle;
+  const ny = ecgPoint(ecgPhase / cycle, vitals.st);
+  ex.beginPath();
+  ex.moveTo(ecgX, ecgY);
+  ex.lineTo(nx, ny);
+  ex.strokeStyle = emergency ? '#ff6a5c' : '#7fe0b4';
+  ex.lineWidth = 2.4;
+  ex.stroke();
+  ecgX = nx >= ecg.width ? 0 : nx;
+  ecgY = ny;
+}
+
+const pages = ['band', 'live', 'guide', 'me'];
+function route() {
+  const p = pages.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'band';
+  pages.forEach(n => $('p-' + n).hidden = n !== p);
+  document.querySelectorAll('nav a').forEach(a => a.toggleAttribute('aria-current', a.hash === '#' + p));
+  if (p === 'band') $('slotBand').prepend(stage);
+  if (p === 'live') {
+    $('slotLive').prepend(stage);
+    sizeEcg();
+  }
+  window.scrollTo(0, 0);
+}
+
+$('swatches').innerHTML = Object.entries(fabrics).map(([k, f]) => `<button data-f="${k}" aria-pressed="false"><i style="background:${f.swatch}"></i>${f.name}</button>`).join('');
+$('swatches').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (b) setFabric(b.dataset.f);
+});
+$('modes').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  mode = b.dataset.m;
+  renderModes();
+  updateSimulation();
+});
+document.querySelectorAll('.body button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.body button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  const s = symptoms[b.dataset.s];
+  $('symp').innerHTML = `<h3>${s[0]}</h3><p style="margin-top:6px">${s[1]}</p>`;
+}));
+$('symp').innerHTML = '<h3>اضغط على النقاط الحمراء في الجسم</h3><p style="margin-top:6px">كل نقطة تشرح عَرَضاً من الأعراض التحذيرية المبكرة.</p>';
+
+['iBpm', 'iSpo2', 'iBp'].forEach(id => $(id).addEventListener('input', onSlide));
+$('simAttack').onclick = () => setVitals({ bpm: 142, spo2: 87, sys: 168, dia: 105, st: 85 });
+$('simSport').onclick = () => setVitals({ bpm: 136, spo2: 97, sys: 138, dia: 84, st: 8 });
+$('reset').onclick = $('cancel').onclick = () => { setVitals({ bpm: 74, spo2: 98, sys: 120, dia: 80, st: 0 }); stopEmergency(); };
+$('saveLog').onclick = () => {
+  addLog(updateSimulation.risk, emergency);
+  openDialog('تم حفظ القراءة', 'أضفنا القراءة الحالية إلى السجل في صفحة ملفي الطبي.');
+};
+$('callNow').onclick = $('sosBtn').onclick = sendSOS;
+$('snd').onclick = () => {
+  soundOn = !soundOn;
+  $('snd').textContent = soundOn ? 'الصوت: يعمل' : 'الصوت: متوقف';
+  $('snd').setAttribute('aria-pressed', soundOn);
+  if (!soundOn) clearInterval(beepTimer);
+};
+$('addC').onclick = () => {
+  const n = $('cName').value.trim(), p = $('cPhone').value.trim();
+  if (!n || !p) return;
+  contacts.push({ name: n, phone: p });
+  $('cName').value = $('cPhone').value = '';
+  renderContacts();
+};
+$('contacts').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  contacts.splice(+b.dataset.i, 1);
+  renderContacts();
+});
+$('clearLog').onclick = () => { logs = []; renderLogs(); };
+$('dX').onclick = () => $('dlg').close();
+window.addEventListener('hashchange', route);
+window.addEventListener('resize', sizeEcg);
+
+initScene();
+renderModes();
+renderContacts();
+renderLogs();
+updateSimulation();
+route();
+drawEcg();
+loop();
+</script>
+</body>
+</html>
